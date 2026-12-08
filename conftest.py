@@ -1,17 +1,37 @@
 import pytest
-from playwright.sync_api import Page
+from playwright.sync_api import sync_playwright
+
+from config.config import settings
 
 
 @pytest.fixture(scope="function")
-def app_page(page: Page):
-    """
-    Provides a Playwright Page object for each test.
-    """
+def page():
+    """Create a single browser page for UI tests using a stable, human-like setup."""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=settings.headless,
+            args=[
+                "--disable-blink-features=AutomationControlled",
+                "--no-sandbox",
+                "--disable-setuid-sandbox",
+                "--disable-dev-shm-usage",
+            ],
+        )
 
-    page.goto("https://www.saucedemo.com/")
+        context = browser.new_context(
+            base_url=settings.base_url,
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+            viewport={"width": 1280, "height": 720},
+            locale="en-IN",
+            timezone_id="Asia/Kolkata",
+        )
 
-    yield page
+        page = context.new_page()
+        page.add_init_script(
+            "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"
+        )
 
-    # Optional screenshot when test fails
-    if not page.is_closed():
-        page.close()
+        yield page
+
+        context.close()
+        browser.close()

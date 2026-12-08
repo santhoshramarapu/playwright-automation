@@ -1,5 +1,6 @@
-BASE_URL = "https://www.saucedemo.com/"
+﻿from config.config import settings
 
-VALID_USERNAME = "standard_user"
 
-VALID_PASSWORD = "secret_sauce"
+def get_setting(name: str, default=None):
+    value = getattr(settings, name, default)
+    return value if value is not None else default

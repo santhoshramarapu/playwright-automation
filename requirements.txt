@@ -1,2 +1,6 @@
 pytest
+pytest-html
+pytest-xdist
 pytest-playwright
+requests
+python-dotenv
